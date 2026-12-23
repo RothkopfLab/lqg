@@ -29,6 +29,9 @@ def lqg_model(x, model_type, process_noise=1.0, dt=1.0 / 60, **fixed_params):
                 name, jnp.array(default), constraint=dist.constraints.positive
             )
 
+    if "dim" in fixed_params:
+        params["dim"] = fixed_params["dim"]
+
     lqg = model_type(process_noise=process_noise, dt=dt, T=T - 1, **params)
 
     numpyro.sample("x", lqg.to_numpyro(xdim=d), obs=x)
@@ -38,6 +41,8 @@ def common_lqg_model(x, model_type, process_noise=1.0, dt=1.0 / 60.0, **fixed_pa
     Nc, N, T, d = x.shape
 
     params = {}
+    if "dim" in fixed_params:
+        params["dim"] = fixed_params["dim"]
     for name, default in get_model_params(model_type).items():
         if not name == "sigma_target":
             if name in fixed_params:
