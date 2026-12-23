@@ -7,6 +7,7 @@
 [![Static Badge](https://img.shields.io/badge/documentation-546d78)](https://rothkopflab.github.io/lqg/)
 [![PyPI - Version](https://img.shields.io/pypi/v/lqg)](https://pypi.org/project/lqg/)
 [![Static Badge](https://img.shields.io/badge/paper-10.7554%2FeLife.76635-blue)](https://doi.org/10.7554/eLife.76635)
+[![codecov](https://img.shields.io/codecov/c/github/RothkopfLab/lqg)](https://codecov.io/gh/RothkopfLab/lqg)
 
 </centering>
 
