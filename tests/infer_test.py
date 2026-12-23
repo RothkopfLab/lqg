@@ -1,7 +1,12 @@
+import inspect
+
 import jax.numpy as jnp
 from jax import random
 from numpyro import handlers
+from numpyro.infer.util import log_density
 
+import lqg.tracking as tracking
+from lqg.infer.models import get_model_params, lqg_model
 from lqg.infer.utils import infer
 from lqg.infer.mle import LogBox, max_likelihood, parameter_recovery
 from lqg.tracking import BoundedActor, PointMassSubjectiveActor, SubjectiveActor
@@ -111,27 +116,32 @@ def test_parameter_recovery_runs():
     assert results["ll_true"].shape == results["ll_estimate"].shape == (2,)
 
 
-def test_max_likelihood_forwards_dim():
-    """Check that `dim` is forwarded to the model in `lqg_model`.
+def test_log_density_all_public_models():
+    """Check that log_density works for all models exposed in `lqg.tracking`.
 
-    Regression test: `dim` passed via `max_likelihood` was silently dropped,
-    so fitting 2D data built a 1D model and the likelihood evaluation failed.
+    For models with a `dim` argument, both 1D and 2D models are tested. The
+    2D cases cover the regression where `dim` was silently dropped in
+    `lqg_model`, causing a shape mismatch during likelihood evaluation.
     """
-    model = BoundedActor(dim=2, T=50)
-    x = model.simulate(random.PRNGKey(0), n=5)
+    for name in tracking.__all__:
+        model_class = getattr(tracking, name)
+        has_dim = "dim" in inspect.signature(model_class.__init__).parameters
+        for dim in [1, 2] if has_dim else [None]:
+            kwargs = {"T": 50}
+            fixed = {}
+            if dim is not None:
+                kwargs["dim"] = dim
+                fixed["dim"] = dim
+            model = model_class(**kwargs)
+            x = model.simulate(random.PRNGKey(0), n=3)
+            # only the observed state dimensions are used for inference
+            x = x[..., : model.dynamics.F.shape[0]]
 
-    params = max_likelihood(
-        key=random.PRNGKey(0),
-        x=x,
-        model=BoundedActor,
-        dim=2,
-        max_steps=20,
-        num_restarts=1,
-    )
+            ll = log_density(
+                lqg_model,
+                (x,),
+                {"model_type": model_class, **fixed},
+                get_model_params(model_class),
+            )[0]
 
-    assert set(params) == {
-        "action_cost",
-        "action_variability",
-        "sigma_target",
-        "sigma_cursor",
-    }
+            assert jnp.isfinite(ll), f"{name} (dim={dim})"
