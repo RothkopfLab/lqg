@@ -66,6 +66,4 @@ Here you can find detailed documentation for the public Python API of the `lqg` 
 
 ::: lqg.io
 
-::: lqg.optim
-
 ::: lqg.utils
