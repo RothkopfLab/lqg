@@ -109,3 +109,29 @@ def test_parameter_recovery_runs():
     for values in [*results["true"].values(), *results["estimate"].values()]:
         assert values.shape == (2,)
     assert results["ll_true"].shape == results["ll_estimate"].shape == (2,)
+
+
+def test_max_likelihood_forwards_dim():
+    """Check that `dim` is forwarded to the model in `lqg_model`.
+
+    Regression test: `dim` passed via `max_likelihood` was silently dropped,
+    so fitting 2D data built a 1D model and the likelihood evaluation failed.
+    """
+    model = BoundedActor(dim=2, T=50)
+    x = model.simulate(random.PRNGKey(0), n=5)
+
+    params = max_likelihood(
+        key=random.PRNGKey(0),
+        x=x,
+        model=BoundedActor,
+        dim=2,
+        max_steps=20,
+        num_restarts=1,
+    )
+
+    assert set(params) == {
+        "action_cost",
+        "action_variability",
+        "sigma_target",
+        "sigma_cursor",
+    }
