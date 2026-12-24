@@ -149,7 +149,7 @@ def fit_dog(x, y, p0=None):
         starts = [data_p0, np.ones(6)]
     else:
         starts = [p0]
-    params = _fit_with_starts(dog, x, y, starts)
+    params = _fit_with_starts(dog, x, y, starts, maxfev=10000)
     return dict(
         a1=params[0],
         a2=params[1],
