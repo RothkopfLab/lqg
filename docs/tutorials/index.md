@@ -18,4 +18,8 @@ icon: octicons/book-16
 
   Improving the fit to tracking data with point-mass dynamics of the hand.
 
+- :simple-jupyter:{ .lg .middle } **[CCG fitting](ccg_fitting.ipynb)**
+
+  Fitting difference-of-Gaussians and skewed Gabor profiles with `lqg.ccg`.
+
 </div>
