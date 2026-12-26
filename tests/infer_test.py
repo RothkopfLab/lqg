@@ -6,7 +6,7 @@ from numpyro import handlers
 from numpyro.infer.util import log_density
 
 import lqg.tracking as tracking
-from lqg.infer.models import get_model_params, lqg_model
+from lqg.infer.models import get_model_params, lqg_model, shared_params_lqg_model
 from lqg.infer.utils import infer
 from lqg.infer.mle import LogBox, max_likelihood, parameter_recovery
 from lqg.tracking import BoundedActor, PointMassSubjectiveActor, SubjectiveActor
@@ -145,3 +145,32 @@ def test_log_density_all_public_models():
             )[0]
 
             assert jnp.isfinite(ll), f"{name} (dim={dim})"
+
+
+def test_shared_params_lqg_model_likelihood():
+    """Check that shared_params_lqg_model gives the same likelihood as BoundedActor
+    for the same parameters and trajectories."""
+    T = 20
+    params = get_model_params(BoundedActor)
+    model = BoundedActor(T=T, **params)
+
+    x = jnp.stack(
+        [model.simulate(random.PRNGKey(n), n=2) for n in range(2)],
+        axis=0,
+    )
+
+    # use the same fixed parameters for each condition
+    fixed = {
+        f"{name}_{n}": jnp.array(value)
+        for n in range(2)
+        for name, value in params.items()
+    }
+    conditioned = handlers.substitute(shared_params_lqg_model, data=fixed)
+    trace = handlers.trace(conditioned).get_trace(x, BoundedActor)
+
+    for n in range(2):
+        site = trace[f"x_{n}"]
+        ll = site["fn"].log_prob(site["value"])
+
+        assert jnp.all(jnp.isfinite(ll))
+        assert jnp.allclose(ll, model.log_likelihood(x[n]))
