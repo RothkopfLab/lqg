@@ -60,7 +60,7 @@ def common_lqg_model(x, model_type, process_noise=1.0, dt=1.0 / 60.0, **fixed_pa
         )
 
         lqg = model_type(
-            process_noise=process_noise, dt=dt, T=T, sigma_target=sigma_n, **params
+            process_noise=process_noise, dt=dt, T=T - 1, sigma_target=sigma_n, **params
         )
 
         numpyro.sample(f"x_{n}", lqg.conditional_distribution(xn), obs=xn[:, 1:])
