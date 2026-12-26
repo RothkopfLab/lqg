@@ -129,7 +129,7 @@ def shared_params_lqg_model(
             params[name] = numpyro.sample(f"{name}_{n}", priors[name])
 
         # set up the model, passing both shared and condition-specific parameters via the params dict
-        lqg = model_type(process_noise=process_noise, dt=dt, T=T, dim=dim, **params)
+        lqg = model_type(process_noise=process_noise, dt=dt, T=T - 1, dim=dim, **params)
 
         # likelihood
         numpyro.sample(f"x_{n}", lqg.conditional_distribution(xn), obs=xn[:, 1:])
