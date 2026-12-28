@@ -55,14 +55,11 @@ def load_tracking_data(delay=12, clip=120, subtract_mean=True, data_path="data/"
         np.array: data from tracking task
     """
 
-    # factor to convert between pixels and acrmin
-    arcscale = 1.32
-
     # load matlab file
     mat = loadmat(os.path.join(data_path, "data.mat"))
 
     # get target blob widths
-    sigma = (mat["sigma"] * arcscale).round()
+    sigma = mat["sigma"]
     sigmas = np.unique(sigma)
 
     # convert to numpy.float32
